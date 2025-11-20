@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Split Bill</string>
+    <string name="scan_receipt">Scan Receipt</string>
+    <string name="my_groups">My Groups</string>
+    <string name="history">History</string>
+    <string name="create_split">Create Split</string>
+    <string name="equal_split">Equal Split</string>
+    <string name="custom_split">Custom Split</string>
+    <string name="item_wise_split">Item-wise Split</string>
+    <string name="share">Share</string>
+    <string name="pay_via_upi">Pay via UPI</string>
+    <string name="camera_permission_required">Camera permission is required to scan receipts</string>
+    <string name="gallery_permission_required">Gallery permission is required to select receipts</string>
+    <string name="back">Back</string>
+    <string name="scan_instruction">Capture or upload a receipt to extract totals and items.</string>
+    <string name="capture_photo">Capture Photo</string>
+    <string name="select_from_gallery">Select from Gallery</string>
+    <string name="receipt_preview">Receipt preview</string>
+    <string name="total_amount_value">Total: ₹%1$.2f</string>
+    <string name="merchant_label">Merchant: %1$s</string>
+    <string name="items_detected">Items detected</string>
+    <string name="item_price_value">₹%1$.2f</string>
+    <string name="no_items_detected">No individual items detected.</string>
+    <string name="continue_to_split">Continue to split</string>
+</resources>
+
+

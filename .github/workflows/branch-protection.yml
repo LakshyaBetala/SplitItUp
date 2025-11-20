@@ -1,0 +1,13 @@
+# Branch protection rules are configured in GitHub Settings
+# This file documents the protection rules
+
+# Branch Protection Rules:
+# - main branch requires pull request reviews
+# - main branch requires status checks to pass
+# - main branch requires branches to be up to date
+# - main branch restricts force pushes
+# - main branch restricts deletions
+
+# Configure these in: Settings > Branches > Branch protection rules
+
+

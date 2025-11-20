@@ -1,0 +1,117 @@
+pipeline {
+    agent any
+    
+    environment {
+        ANDROID_HOME = '/opt/android-sdk'
+        JAVA_HOME = '/usr/lib/jvm/java-17-openjdk'
+        PATH = "${ANDROID_HOME}/tools:${ANDROID_HOME}/platform-tools:${JAVA_HOME}/bin:${PATH}"
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        
+        stage('Lint & Format Check') {
+            steps {
+                dir('android') {
+                    sh './gradlew ktlintCheck'
+                    sh './gradlew detekt'
+                }
+            }
+        }
+        
+        stage('Unit Tests') {
+            steps {
+                dir('android') {
+                    sh './gradlew test'
+                }
+            }
+            post {
+                always {
+                    junit 'android/app/build/test-results/**/*.xml'
+                }
+            }
+        }
+        
+        stage('Build Debug APK') {
+            steps {
+                dir('android') {
+                    sh './gradlew assembleDebug'
+                }
+            }
+        }
+        
+        stage('Build Release AAB') {
+            steps {
+                dir('android') {
+                    withCredentials([file(credentialsId: 'keystore-file', variable: 'KEYSTORE_FILE')]) {
+                        withCredentials([string(credentialsId: 'keystore-password', variable: 'KEYSTORE_PASSWORD')]) {
+                            withCredentials([string(credentialsId: 'key-alias', variable: 'KEY_ALIAS')]) {
+                                withCredentials([string(credentialsId: 'key-password', variable: 'KEY_PASSWORD')]) {
+                                    sh '''
+                                        mkdir -p app/keystore
+                                        cp $KEYSTORE_FILE app/keystore/release.keystore
+                                        ./gradlew bundleRelease \
+                                            -Pandroid.injected.signing.store.file=app/keystore/release.keystore \
+                                            -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD \
+                                            -Pandroid.injected.signing.key.alias=$KEY_ALIAS \
+                                            -Pandroid.injected.signing.key.password=$KEY_PASSWORD
+                                    '''
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        stage('Upload to Play Console') {
+            when {
+                branch 'main' || branch 'master'
+            }
+            steps {
+                script {
+                    def aabFile = 'android/app/build/outputs/bundle/release/app-release.aab'
+                    if (fileExists(aabFile)) {
+                        // Upload to Play Console Internal Track
+                        // Requires Google Play Console API credentials
+                        withCredentials([string(credentialsId: 'play-service-account', variable: 'PLAY_SERVICE_ACCOUNT')]) {
+                            sh '''
+                                # Install Google Play Developer API tools
+                                # Upload using fastlane or gcloud
+                                # Example: fastlane supply --aab app-release.aab --track internal
+                                echo "Uploading AAB to Play Console Internal Track"
+                            '''
+                        }
+                    } else {
+                        error("AAB file not found: ${aabFile}")
+                    }
+                }
+            }
+        }
+        
+        stage('Archive Artifacts') {
+            steps {
+                archiveArtifacts artifacts: 'android/app/build/outputs/**/*.aab', fingerprint: true
+                archiveArtifacts artifacts: 'android/app/build/outputs/**/*.apk', fingerprint: true
+            }
+        }
+    }
+    
+    post {
+        success {
+            echo 'Pipeline succeeded!'
+        }
+        failure {
+            echo 'Pipeline failed!'
+        }
+        always {
+            cleanWs()
+        }
+    }
+}
+
+
