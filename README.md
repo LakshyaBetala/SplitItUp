@@ -1,4 +1,4 @@
-\GH'\gh\gh'\gh'# Split Bill App
+# SplitItUp
 
 A modern Android application for splitting bills and expenses among friends, with OCR receipt scanning, UPI payment integration, and group management.
 
@@ -69,8 +69,8 @@ split_bill_app/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/split_bill_app.git
-   cd split_bill_app
+   git clone https://github.com/LakshyaBetala/SplitItUp.git
+   cd SplitItUp
    ```
 
 2. **Set up Backend**
@@ -154,5 +154,3 @@ Built with ❤️ for Day 15 Deliverables
 **Status**: 🚧 In Development
 **Version**: 0.1.0
 **Last Updated**: 2024
-
-
